@@ -12,7 +12,7 @@ public class RegisterRequest {
 
 	@NotBlank(message = "Full name is required")
 	@Size(max = 100 , message = "Full name cannot exceed 100 characters")
-	private String fullname;
+	private String fullName;
 	
 	@NotBlank(message = "Email is required")
 	@Email(message = "Enter a valid email address")
