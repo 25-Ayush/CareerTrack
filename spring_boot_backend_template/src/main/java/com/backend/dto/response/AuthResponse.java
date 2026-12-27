@@ -10,6 +10,6 @@ public class AuthResponse {
 	private String message;
 	private String token;
 	private Long userId;
-	private String fullname;
-	private String emai;
+	private String fullName;
+	private String email;
 }
