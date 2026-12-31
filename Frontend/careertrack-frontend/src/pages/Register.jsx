@@ -1,90 +1,120 @@
-import { useEffect , useState } from "react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 
-function Dashboard(){
-    const [stats , setStats] = useState({
-        totalApplications:0,
-        applied:0,
-        interviewScheduled:0,
-        selected:0,
-        rejected:0,
-    });
+function Register() {
+  const navigate = useNavigate();
 
-    const [loading , setLoading] = useState(true);
-    const [error , setError] = useState("");
+  const [form, setForm] = useState({
+    fullName: "",
+    email: "",
+    password: "",
+    phone: "",
+  });
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
-    useEffect(()=>{
-        const fetchDashboard = async () => {
-            try{
-            const response = await api.get("/dashboard");
-            setStats(response.data);
-            }catch(err){
-                setError(err.response?.data?.message || "Failed to load dashboard data.");
-            }finally{
-                setLoading(false);
-            }
-        };
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
-        fetchDashboard();
-    },[]);
-     return (
-    <div className="container">
-      <div className="page-header">
-        <h1>Dashboard</h1>
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+    setLoading(true);
+
+    try {
+      await api.post("/auth/register", form);
+      setSuccess("Registration successful! Redirecting to login...");
+      setTimeout(() => navigate("/login"), 1200);
+    } catch (err) {
+      const data = err.response?.data;
+      const msg =
+        data?.message ||
+        (data && typeof data === "object" ? Object.values(data)[0] : null) ||
+        "Registration failed. Please try again.";
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="auth-wrapper">
+      <div className="auth-card">
+        <h1>Create Account</h1>
+        <p className="auth-subtitle">Start tracking your job applications</p>
+
+        {error && <div className="alert alert-error">{error}</div>}
+        {success && <div className="alert alert-success">{success}</div>}
+
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="fullName">Full Name</label>
+            <input
+              id="fullName"
+              name="fullName"
+              type="text"
+              value={form.fullName}
+              onChange={handleChange}
+              placeholder="Enter your full name"
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              value={form.email}
+              onChange={handleChange}
+              placeholder="Enter your email"
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="password">Password (min 8 characters)</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              value={form.password}
+              onChange={handleChange}
+              placeholder="Create a password"
+              minLength={8}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="phone">Phone (optional)</label>
+            <input
+              id="phone"
+              name="phone"
+              type="text"
+              value={form.phone}
+              onChange={handleChange}
+              placeholder="Enter your phone number"
+              maxLength={15}
+            />
+          </div>
+
+          <button type="submit" className="btn btn-primary btn-full" disabled={loading}>
+            {loading ? "Creating account..." : "Register"}
+          </button>
+        </form>
+
+        <p className="auth-footer">
+          Already have an account? <Link to="/login">Login here</Link>
+        </p>
       </div>
-
-      {error && <div className="alert alert-error">{error}</div>}
-
-      {loading ? (
-        <p className="empty-state">Loading dashboard...</p>
-      ) : (
-        <>
-          <div className="stats-grid">
-            <div className="stat-card stat-total">
-              <div className="stat-label">Total Applications</div>
-              <div className="stat-value">{stats.totalApplications}</div>
-            </div>
-
-            <div className="stat-card stat-applied">
-              <div className="stat-label">Applied</div>
-              <div className="stat-value">{stats.applied}</div>
-            </div>
-
-            <div className="stat-card stat-interview">
-              <div className="stat-label">Interview Scheduled</div>
-              <div className="stat-value">{stats.interviewScheduled}</div>
-            </div>
-
-            <div className="stat-card stat-selected">
-              <div className="stat-label">Selected</div>
-              <div className="stat-value">{stats.selected}</div>
-            </div>
-
-            <div className="stat-card stat-rejected">
-              <div className="stat-label">Rejected</div>
-              <div className="stat-value">{stats.rejected}</div>
-            </div>
-          </div>
-
-          <div className="card">
-            <h2>Quick Actions</h2>
-            <div className="actions">
-              <Link to="/companies" className="btn btn-primary" style={{ textDecoration: "none" }}>
-                Manage Companies
-              </Link>
-              <Link to="/jobs" className="btn btn-primary" style={{ textDecoration: "none" }}>
-                Manage Jobs
-              </Link>
-              <Link to="/applications" className="btn btn-secondary" style={{ textDecoration: "none" }}>
-                View Applications
-              </Link>
-            </div>
-          </div>
-        </>
-      )}
     </div>
   );
 }
 
-export default Dashboard;
+export default Register;

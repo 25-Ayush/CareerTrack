@@ -1,4 +1,4 @@
-import { Navlink , useNavigate } from "react-router-dom";
+import { NavLink , useNavigate } from "react-router-dom";
 import { clearAuth, getUser } from "../utils/auth";
 
 function Navbar(){
