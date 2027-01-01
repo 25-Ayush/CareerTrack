@@ -17,6 +17,15 @@ function Profile() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+    const [passwordForm, setPasswordForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordSuccess, setPasswordSuccess] = useState("");
+
   useEffect(() => {
     const fetchProfile = async () => {
       try {
@@ -78,6 +87,42 @@ function Profile() {
       setError(msg);
     } finally {
       setSaving(false);
+    }
+  };
+
+    const handlePasswordChange = (e) => {
+    setPasswordForm({ ...passwordForm, [e.target.name]: e.target.value });
+  };
+
+  const handlePasswordSubmit = async (e) => {
+    e.preventDefault();
+    setPasswordError("");
+    setPasswordSuccess("");
+
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      setPasswordError("New password and confirm password do not match.");
+      return;
+    }
+
+    setChangingPassword(true);
+
+    try {
+      await api.put("/users/change-password", passwordForm);
+      setPasswordSuccess("Password changed successfully!");
+      setPasswordForm({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+    } catch (err) {
+      const data = err.response?.data;
+      const msg =
+        data?.message ||
+        (data && typeof data === "object" ? Object.values(data)[0] : null) ||
+        "Failed to change password.";
+      setPasswordError(msg);
+    } finally {
+      setChangingPassword(false);
     }
   };
 
@@ -155,6 +200,70 @@ function Profile() {
             </div>
           </form>
         )}
+      </div>
+            {/* Change Password Card */}
+      <div className="card">
+        <h2>Change Password</h2>
+
+        {passwordError && <div className="alert alert-error">{passwordError}</div>}
+        {passwordSuccess && (
+          <div className="alert alert-success">{passwordSuccess}</div>
+        )}
+
+        <form onSubmit={handlePasswordSubmit}>
+          <div className="form-grid">
+            <div className="form-group full-width">
+              <label htmlFor="currentPassword">Current Password *</label>
+              <input
+                id="currentPassword"
+                name="currentPassword"
+                type="password"
+                value={passwordForm.currentPassword}
+                onChange={handlePasswordChange}
+                placeholder="Enter your current password"
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="newPassword">New Password * (min 8 characters)</label>
+              <input
+                id="newPassword"
+                name="newPassword"
+                type="password"
+                value={passwordForm.newPassword}
+                onChange={handlePasswordChange}
+                placeholder="Enter new password"
+                minLength={8}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="confirmPassword">Confirm New Password *</label>
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                type="password"
+                value={passwordForm.confirmPassword}
+                onChange={handlePasswordChange}
+                placeholder="Confirm new password"
+                minLength={8}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="form-actions">
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={changingPassword}
+            >
+              {changingPassword ? "Updating..." : "Change Password"}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );
