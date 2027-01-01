@@ -44,7 +44,7 @@
 | **Frontend** | React.js (Vite), JavaScript, HTML5, CSS3, Axios, React Router DOM |
 | **Backend** | Java 21, Spring Boot 3, Spring MVC, Spring Data JPA, Hibernate, Spring Security, JWT (`jjwt` 0.12.6), Lombok, Bean Validation |
 | **Database** | MySQL |
-| **API Docs / Testing** | Swagger UI (`springdoc-openapi`), Postman |
+| **API Docs / Testing** | Postman |
 
 ---
 
