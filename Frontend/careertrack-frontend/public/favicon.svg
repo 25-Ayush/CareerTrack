@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="ctGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1e40af" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#ctGrad)" />
+  <path
+    d="M16 44 L28 32 L36 39 L48 22"
+    fill="none"
+    stroke="#93c5fd"
+    stroke-width="3.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    opacity="0.7"
+  />
+  <path d="M42 22 H48 V28" fill="none" stroke="#93c5fd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7" />
+  <text
+    x="32"
+    y="37"
+    text-anchor="middle"
+    dominant-baseline="middle"
+    font-family="Segoe UI, Arial, sans-serif"
+    font-size="24"
+    font-weight="800"
+    letter-spacing="-1"
+    fill="#ffffff"
+  >
+    CT
+  </text>
+</svg>
