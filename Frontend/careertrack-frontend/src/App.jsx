@@ -7,6 +7,7 @@ import Dashboard from "./pages/Dashboard";
 import Companies from "./pages/Companies";
 import Jobs from "./pages/Jobs";
 import Applications from "./pages/Applications";
+import Profile from "./pages/Profile";
 
 function ProtectedLayout({ children }) {
   return (
@@ -57,6 +58,14 @@ function App() {
               <Applications />
             </ProtectedLayout>
           }
+        />
+        <Route
+        path="/profile"
+        element={
+          <ProtectedLayout>
+            <Profile />
+          </ProtectedLayout>
+        }
         />
 
         {/* Default & Fallback Routes */}

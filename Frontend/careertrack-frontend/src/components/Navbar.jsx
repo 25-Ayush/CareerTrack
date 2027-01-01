@@ -19,6 +19,7 @@ function Navbar(){
         <NavLink to="/companies">Companies</NavLink>
         <NavLink to="/jobs">Jobs</NavLink>
         <NavLink to="/applications">Applications</NavLink>
+        <NavLink to="/profile">Profile</NavLink>
       </div>
 
       <div className="nav-right">

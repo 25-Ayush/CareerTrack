@@ -1,11 +1,14 @@
 package com.backend.service;
 
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.backend.dto.request.LoginRequest;
 import com.backend.dto.request.RegisterRequest;
+import com.backend.dto.request.UpdateProfileRequest;
 import com.backend.dto.response.AuthResponse;
+import com.backend.dto.response.UserProfileResponse;
 import com.backend.entity.User;
 import com.backend.repository.UserRepository;
 import com.backend.security.JwtService;
@@ -69,6 +72,46 @@ public class UserService {
 				user.getEmail()
 				);
 	}
+	
+    // Helper: get currently logged-in user from JWT SecurityContext
+    private User getLoggedInUser() {
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+        User user = userRepository.findByEmail(email);
+        if (user == null) {
+            throw new RuntimeException("User not found");
+        }
+        return user;
+    }
+
+    // View logged-in user's profile
+    public UserProfileResponse getProfile() {
+        User user = getLoggedInUser();
+        return mapToProfileResponse(user);
+    }
+
+    // Update logged-in user's profile
+    public UserProfileResponse updateProfile(UpdateProfileRequest request) {
+        User user = getLoggedInUser();
+
+        user.setFullName(request.getFullName());
+        user.setPhone(request.getPhone());
+
+        User updatedUser = userRepository.save(user);
+        return mapToProfileResponse(updatedUser);
+    }
+
+    // Convert User entity to UserProfileResponse DTO
+    private UserProfileResponse mapToProfileResponse(User user) {
+        return new UserProfileResponse(
+                user.getId(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getPhone(),
+                user.getCreatedAt()
+        );
+    }
 	
 	
 }
